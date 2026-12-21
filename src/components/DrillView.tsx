@@ -3,6 +3,7 @@ import { BY_KEY } from "../data/roots"
 import { Keyboard } from "./Keyboard"
 import { Button } from "@ui-sdk/react/button"
 import { Toggle } from "@ui-sdk/react/toggle"
+import { useState } from "react"
 
 export interface DrillViewProps {
   current: DrillItem | null
@@ -12,6 +13,8 @@ export interface DrillViewProps {
   streak: number
   done: number
   glyphClass: string
+  // One 拆字 piece per code letter, when the drill has them (chars only).
+  decomp?: string[]
   onHint: () => void
   skip: () => void
 }
@@ -27,12 +30,15 @@ export function DrillView({
   streak,
   done,
   glyphClass,
+  decomp,
   onHint,
   skip: onSkip,
 }: DrillViewProps) {
+  const [hover, setHover] = useState<number | undefined>(undefined)
   if (!item) return null
   const expected = item.code[typed]
   const showCode = phase !== "ask"
+  const showPieces = !!decomp && (hint || showCode)
   const mark = hint || showCode ? expected : undefined
   return (
     <div className="drill">
@@ -59,11 +65,28 @@ export function DrillView({
               (i < typed ? " slot-done" : "") +
               (phase === "wrong" && i === typed ? " slot-bad" : "")
             }
+            onMouseEnter={() => showPieces && setHover(i)}
+            onMouseLeave={() => showPieces && setHover(undefined)}
           >
             {i < typed || showCode ? letter : ""}
           </span>
         ))}
       </div>
+      {showPieces && (
+        <div className="decomp">
+          {decomp!.map((piece, i) => (
+            <span
+              key={i}
+              className="piece"
+              data-active={hover === i || undefined}
+              title={`${item.code[i]?.toUpperCase()}（${keyName(item.code[i] ?? "")}）`}
+            >
+              <span className="piece-glyph">{piece}</span>
+              <span className="piece-key">{item.code[i]?.toUpperCase()}</span>
+            </span>
+          ))}
+        </div>
+      )}
       <p className="drill-feedback" role="status">
         {phase === "right" && "✓ 正确"}
         {phase === "wrong" && (

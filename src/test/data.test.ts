@@ -2,6 +2,7 @@ import { expect, test } from "vitest"
 import { CHARS } from "../data/chars"
 import { WORDS } from "../data/words"
 import { KEY_ROWS } from "../data/roots"
+import { DECOMP } from "../data/decomp"
 
 test("every generated code is 1–4 letters a–y", () => {
   for (const { text, code } of [...CHARS, ...WORDS]) {
@@ -34,5 +35,13 @@ test("every code letter maps to a real key", () => {
     for (const letter of code) {
       expect(keys.has(letter), `${text} -> ${code}`).toBe(true)
     }
+  }
+})
+
+test("decomposition covers every character, one piece per code letter", () => {
+  for (const { text, code } of CHARS) {
+    const pieces = DECOMP[text]
+    expect(pieces, text).toBeTruthy()
+    expect(pieces!.length, `${text} ${code}`).toBe(code.length)
   }
 })

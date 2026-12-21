@@ -1,6 +1,12 @@
 @import "@ui-sdk/core/layer.css";
 @import "@ui-sdk/core/web.css";
 
+@font-face {
+  font-family: "Wubi Roots";
+  src: url("./assets/fonts/HeiTiZiGen.ttf") format("truetype");
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
 }
@@ -141,6 +147,7 @@ footer {
   font-size: 22px;
   font-weight: 700;
   background: #fff;
+  cursor: default;
 }
 
 .slot-done {
@@ -151,6 +158,41 @@ footer {
 .slot-bad {
   border-color: #dc2626;
   color: #dc2626;
+}
+
+/* 拆字 pieces: one glyph per code letter, shown with the answer or a hint */
+.decomp {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: -4px 0 12px;
+}
+
+.piece {
+  width: 40px;
+  padding: 4px 0 2px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.piece[data-active] {
+  border-color: #2563eb;
+  background: #dbeafe;
+}
+
+.piece-glyph {
+  font-family: "Wubi Roots", inherit;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.piece-key {
+  font-size: 11px;
+  color: #6b7280;
 }
 
 .drill-feedback {

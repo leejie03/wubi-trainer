@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react"
 import { useDrill, type DrillItem } from "../useDrill"
 import { CHARS } from "../data/chars"
+import { DECOMP } from "../data/decomp"
 import { loadStats, saveStats, recordKey, recordItem, weakItemIds, type Stats } from "../stats"
 import { DrillView } from "./DrillView"
 
@@ -29,6 +30,7 @@ export function CharDrill() {
     <DrillView
       {...drill}
       hint={hint}
+      decomp={drill.current ? DECOMP[drill.current.text] : undefined}
       onHint={() => setHint((h) => !h)}
       glyphClass="glyph-char"
     />
