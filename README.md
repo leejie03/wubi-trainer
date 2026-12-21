@@ -6,7 +6,7 @@ A keyboard-drill web app for learning Wubi 86 (五笔字型 86 版) input. No IM
 
 - **键盘图** — all 25 keys with their 字根, grouped into the five stroke zones (Z is the wildcard key).
 - **字根练习** — see a root, press its key.
-- **单字练习** — type the full 86 code of a character; hints show which root each letter stands for.
+- **单字练习** — type the full 86 code of a character; hints show which root each letter stands for, and the 拆字 pieces light up as you hover each code letter.
 - **词组练习** — two+ character words from the dictionary.
 - **统计** — per-key accuracy meters and a weak-item list. Missed items come back sooner (within the session and on reshuffle).
 
@@ -29,6 +29,7 @@ Push to GitHub, then in **Settings → Pages** choose **Build and deployment →
 
 - `wubi86.dict.yaml` — codes and frequency weights from [rime/rime-wubi](https://github.com/rime/rime-wubi) (GPL-3.0). Per character, the longest listed code is used as the full code; the top 1200 characters and 600 words by frequency are bundled.
 - `rootmap.js` — the 25-key root table from [PatientCP99/wubi86-practice](https://github.com/PatientCP99/wubi86-practice), whose authors verified it against the code table. Private-use-area glyphs (unencoded root shapes) are filtered out at generation time.
+- `wubi86_chaizi.txt` + `src/assets/fonts/HeiTiZiGen.ttf` — 拆字 decompositions and the PUA root font, from the [WindInput](https://github.com/huanfeng/WindInput) schema bundle. Upstream notes both ship with no license statement; treated as community-shared resources (see their NOTICE.md).
 
 ## Development
 
