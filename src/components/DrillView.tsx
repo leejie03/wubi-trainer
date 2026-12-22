@@ -4,7 +4,7 @@ import { zoneColor } from "../zone"
 import { Keyboard } from "./Keyboard"
 import { Button } from "@ui-sdk/react/button"
 import { Toggle } from "@ui-sdk/react/toggle"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 export interface Strokes {
   s: string[]
@@ -40,21 +40,34 @@ export interface DrillViewProps {
 
 const keyName = (letter: string) => BY_KEY[letter]?.name ?? letter
 
-// Filled stroke paths in hanzi-writer coordinates (y-up), one root group per code letter.
-function StrokeGroup({ data, activeRoot }: { data: GlyphData; activeRoot?: number }) {
+// Filled stroke paths in hanzi-writer coordinates (y-up). Strokes of roots you
+// already typed fade out; the active root (hovered, or the expected one after a
+// wrong key) stays at full opacity so it stands out.
+function StrokeGroup({
+  data,
+  typedRoots,
+  activeRoot,
+}: {
+  data: GlyphData
+  typedRoots: Set<number>
+  activeRoot?: number
+}) {
   const { strokes, code } = data
   return (
     <g transform="translate(0, 900) scale(1, -1)">
       {strokes.s.map((d, i) => {
         const gi = strokes.seg.findIndex((g) => g?.includes(i))
-        return (
-          <path
-            key={i}
-            d={d}
-            fill={gi >= 0 ? zoneColor(code[gi] ?? "") : "#9ca3af"}
-            opacity={activeRoot !== undefined && gi !== activeRoot ? 0.3 : 1}
-          />
-        )
+        const opacity =
+          gi >= 0 && gi === activeRoot
+            ? 1
+            : activeRoot !== undefined
+              ? typedRoots.has(gi)
+                ? 0.3
+                : 0.5
+              : typedRoots.has(gi)
+                ? 0.3
+                : 1
+        return <path key={i} d={d} fill={gi >= 0 ? zoneColor(code[gi] ?? "") : "#9ca3af"} opacity={opacity} />
       })}
     </g>
   )
@@ -75,19 +88,32 @@ export function DrillView({
   skip: onSkip,
 }: DrillViewProps) {
   const [hover, setHover] = useState<number | undefined>(undefined)
+  useEffect(() => {
+    // stale hover would light up the wrong root of the next item
+    setHover(undefined)
+  }, [item?.text])
   if (!item) return null
   const expected = item.code[typed]
   const showCode = phase !== "ask"
   const showPieces = !!decomp && (hint || phase === "right")
   const mark = hint || showCode ? expected : undefined
-  // which character and root is emphasized: the hovered letter, or the
-  // expected one on a wrong answer
+  // which letter is emphasized: the hovered one, or the expected one on a wrong answer
   const li = hover ?? (phase === "wrong" ? typed : undefined)
   const span = li !== undefined ? letterSpans?.[li] : undefined
   const activeRoot = glyphs ? span?.[1] : li
   const activeChar = glyphs ? span?.[0] : undefined
   const charData: (GlyphData | null)[] | undefined =
     glyphs ?? (strokes ? [{ strokes, code: item.code }] : undefined)
+  // roots whose letters are already typed, per character — they fade out
+  const typedSets: Set<number>[] = [...item.text].map(() => new Set<number>())
+  if (glyphs && letterSpans) {
+    for (let l = 0; l < typed && l < letterSpans.length; l++) {
+      const [ci, ri] = letterSpans[l]
+      typedSets[ci]?.add(ri)
+    }
+  } else {
+    for (let l = 0; l < typed; l++) typedSets[0]?.add(l)
+  }
   return (
     <div className="drill">
       <div className="drill-head">
@@ -125,6 +151,7 @@ export function DrillView({
               >
                 <StrokeGroup
                   data={d}
+                  typedRoots={typedSets[ci] ?? new Set()}
                   activeRoot={glyphs ? (activeChar === ci ? activeRoot : undefined) : activeRoot}
                 />
               </svg>
@@ -147,8 +174,8 @@ export function DrillView({
                 (i < typed || phase === "right" ? " slot-done" : "") +
                 (ghost ? " slot-hint" : "")
               }
-              onMouseEnter={() => showPieces && setHover(i)}
-              onMouseLeave={() => showPieces && setHover(undefined)}
+              onMouseEnter={() => setHover(i)}
+              onMouseLeave={() => setHover(undefined)}
             >
               {i < typed || phase === "right" || ghost ? letter : ""}
             </span>
