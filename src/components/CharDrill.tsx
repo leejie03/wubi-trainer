@@ -9,7 +9,7 @@ import { DrillView } from "./DrillView"
 export function CharDrill() {
   const [stats, setStats] = useState<Stats>(() => loadStats())
   const [hint, setHint] = useState(false)
-  const [strokes, setStrokes] = useState<Strokes | null>(null)
+  const [loaded, setLoaded] = useState<{ text: string; strokes: Strokes | null } | null>(null)
 
   const onAnswer = useCallback((item: DrillItem, letter: string, ok: boolean) => {
     setStats((s) => {
@@ -31,12 +31,11 @@ export function CharDrill() {
   const text = drill.current?.text
   useEffect(() => {
     let live = true
-    setStrokes(null)
     if (!text) return
     fetch(`${import.meta.env.BASE_URL}strokes/${encodeURIComponent(text)}.json`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (live) setStrokes(d)
+        if (live) setLoaded({ text, strokes: d })
       })
       .catch(() => {
         // no vendored strokes for this char: fall back to the text glyph
@@ -51,7 +50,7 @@ export function CharDrill() {
       {...drill}
       hint={hint}
       decomp={text ? DECOMP[text] : undefined}
-      strokes={strokes}
+      strokes={loaded && loaded.text === text ? loaded.strokes : undefined}
       onHint={() => setHint((h) => !h)}
       glyphClass="glyph-char"
     />

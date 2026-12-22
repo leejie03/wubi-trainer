@@ -16,9 +16,10 @@ const shuffle = <T,>(a: T[]): T[] => {
   return out
 }
 
-// Shared drill engine: one item at a time, captured keystrokes, immediate
-// feedback. A missed item goes back into the queue; when the queue empties it
-// reshuffles with previously missed items first.
+// Shared drill engine: one item at a time, captured keystrokes. A wrong letter
+// hints the correct key and waits for a retry — it never advances on its own.
+// A completed item waits for the 下一个 button. Missed items go back into the
+// queue; when the queue empties it reshuffles with missed items first.
 export function useDrill(
   items: DrillItem[],
   idOf: (item: DrillItem) => string,
@@ -32,7 +33,6 @@ export function useDrill(
   const [mistaken, setMistaken] = useState(false)
   const [streak, setStreak] = useState(0)
   const [done, setDone] = useState(0)
-  const timer = useRef<number | undefined>(undefined)
   const weak = useRef(new Set(weakIds))
   const idRef = useRef(idOf)
   useEffect(() => {
@@ -55,7 +55,6 @@ export function useDrill(
   useEffect(() => {
     queue.current = []
     next()
-    return () => window.clearTimeout(timer.current)
   }, [next])
 
   useEffect(() => {
@@ -65,27 +64,25 @@ export function useDrill(
       const letter = e.key.toLowerCase()
       if (!/^[a-z]$/.test(letter)) return
       e.preventDefault()
-      if (phase !== "ask") return
+      if (phase === "right") return // wait for the 下一个 button
       const expected = current.code[typed]
       const ok = letter === expected
       onAnswer(current, letter, ok)
       if (!ok) {
+        if (!mistaken) queue.current.push(current)
         setMistaken(true)
         setStreak(0)
         setPhase("wrong")
-        // the missed item comes back later in this queue
-        queue.current.push(current)
-        timer.current = window.setTimeout(next, 900)
         return
       }
       const nextTyped = typed + 1
+      setTyped(nextTyped)
       if (nextTyped === current.code.length) {
         setPhase("right")
-        setStreak((s) => s + (mistaken ? 0 : 1))
+        setStreak((s) => (mistaken ? s : s + 1))
         setDone((d) => d + 1)
-        timer.current = window.setTimeout(next, 350)
-      } else {
-        setTyped(nextTyped)
+      } else if (phase === "wrong") {
+        setPhase("ask")
       }
     }
     window.addEventListener("keydown", onKey)

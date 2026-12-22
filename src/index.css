@@ -61,7 +61,18 @@ footer {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  border-color: var(--zone, #d1d5db);
 }
+
+.key .k-letter {
+  color: var(--zone, #9ca3af);
+}
+
+.key[data-zone="0"] { --zone: #2563eb; }
+.key[data-zone="1"] { --zone: #16a34a; }
+.key[data-zone="2"] { --zone: #d97706; }
+.key[data-zone="3"] { --zone: #9333ea; }
+.key[data-zone="4"] { --zone: #dc2626; }
 
 .key[data-mark="target"] {
   background: #dbeafe;
@@ -118,6 +129,36 @@ footer {
   margin: 12px auto 20px;
   width: 230px;
   height: 230px;
+}
+
+/* word drill: one small SVG per character */
+.drill-word {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin: 16px auto 20px;
+}
+
+.drill-svg-word {
+  width: 118px;
+  height: 118px;
+  margin: 0;
+}
+
+.drill-glyph-fallback {
+  font-size: 64px;
+  line-height: 1.2;
+}
+
+.drill-dim {
+  opacity: 0.35;
+}
+
+.slot-hint {
+  border-style: dashed;
+  color: #93c5fd;
+  border-color: #93c5fd;
 }
 
 .glyph-root {
