@@ -169,6 +169,8 @@ export function DrillView({
           return (
             <span
               key={i}
+              tabIndex={0}
+              aria-label={`第${i + 1}码`}
               className={
                 "slot" +
                 (i < typed || phase === "right" ? " slot-done" : "") +
@@ -176,6 +178,8 @@ export function DrillView({
               }
               onMouseEnter={() => setHover(i)}
               onMouseLeave={() => setHover(undefined)}
+              onFocus={() => setHover(i)}
+              onBlur={() => setHover(undefined)}
             >
               {i < typed || phase === "right" || ghost ? letter : ""}
             </span>

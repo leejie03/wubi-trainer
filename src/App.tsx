@@ -24,15 +24,21 @@ export function App() {
           <Keyboard />
         </TabsPanel>
         <TabsPanel value="roots">
-          <p className="hint-text">看字根，按它所在的键。点「提示」会亮出答案键。</p>
+          <p className="hint-text">看字根，按它所在的键；打错时照提示重试。空格/回车下一题，Esc 跳过。</p>
           <RootDrill />
         </TabsPanel>
         <TabsPanel value="chars">
-          <p className="hint-text">看单字，按顺序输入它的 86 全码。拆不开时点「提示」看每码的字根。</p>
+          <p className="hint-text">
+            看单字，按顺序输入它的 86 全码。打错时照提示重试；答对按空格/回车继续，Esc
+            跳过。Tab 移到编码格，可查看每码对应的字根。
+          </p>
           <CharDrill />
         </TabsPanel>
         <TabsPanel value="words">
-          <p className="hint-text">看词组，输入词组编码（两字词取每字前两码，依此类推）。</p>
+          <p className="hint-text">
+            看词组，输入词组编码（两字词取每字前两码，依此类推）。Tab 移到编码格可查看每码对应
+            的字根。
+          </p>
           <WordDrill />
         </TabsPanel>
         <TabsPanel value="stats">

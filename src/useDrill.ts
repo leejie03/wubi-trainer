@@ -42,9 +42,11 @@ export function useDrill(
 
   const next = useCallback(() => {
     if (queue.current.length === 0) {
-      const missed = items.filter((it) => weak.current.has(idRef.current(it)))
-      const rest = items.filter((it) => !weak.current.has(idRef.current(it)))
-      queue.current = [...shuffle(missed), ...shuffle(rest)]
+      // weak items get a doubled random range: they come earlier on average,
+      // but never in a fixed spot — the session must not start the same way twice
+      const prio = (it: DrillItem) =>
+        Math.random() * (weak.current.has(idRef.current(it)) ? 2 : 1)
+      queue.current = shuffle(items).sort((a, b) => prio(a) - prio(b))
     }
     setCurrent(queue.current.shift()!)
     setTyped(0)
@@ -61,10 +63,22 @@ export function useDrill(
     if (!current) return
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === "Escape") {
+        e.preventDefault()
+        next()
+        return
+      }
+      if (phase === "right") {
+        // wait for the 下一个 action: button, Enter or Space
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          next()
+        }
+        return
+      }
       const letter = e.key.toLowerCase()
       if (!/^[a-z]$/.test(letter)) return
       e.preventDefault()
-      if (phase === "right") return // wait for the 下一个 button
       const expected = current.code[typed]
       const ok = letter === expected
       onAnswer(current, letter, ok)

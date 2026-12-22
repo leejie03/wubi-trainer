@@ -35,7 +35,9 @@ const words = new Map();
 for (const line of src.split("\n")) {
   const m = line.match(/^(\S+)\t([a-z]+)\t(\d+)/);
   if (!m) continue;
-  const [, text, code, weight] = m;
+  const [, text0, code, weight] = m;
+  // "#子" style rows mark characters; the # is dict metadata, not part of the text
+  const text = text0.replace(/^#/, "");
   if (code.includes("z")) continue; // z is the wildcard key, never in a real code
   const target = [...text].length === 1 ? chars : words;
   const prev = target.get(text);
