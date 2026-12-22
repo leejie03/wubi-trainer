@@ -1,5 +1,5 @@
 import { KEY_ROWS } from "../data/roots"
-import { ZONE_ORDER } from "../zone"
+import { zoneIndex } from "../zone"
 
 const ROWS = [
   ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"],
@@ -28,7 +28,7 @@ export function Keyboard({ mark, tone = "target" }: KeyboardProps) {
                 key={key}
                 data-name={`键位 ${info.name}`}
                 className="key"
-                data-zone={ZONE_ORDER.indexOf(key)}
+                data-zone={zoneIndex(key)}
                 data-mark={mark === key ? tone : undefined}
               >
                 <span className="k-letter">{key.toUpperCase()}</span>

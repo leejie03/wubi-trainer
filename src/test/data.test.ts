@@ -3,6 +3,16 @@ import { CHARS } from "../data/chars"
 import { WORDS } from "../data/words"
 import { KEY_ROWS } from "../data/roots"
 import { DECOMP } from "../data/decomp"
+import { zoneColor, zoneIndex, ZONE_COLORS, ZONE_ORDER } from "../zone"
+
+test("zone helpers: 25 keys in 5 zones, every zone index in range", () => {
+  const keys = ZONE_ORDER.match(/.{5}/g)!
+  expect(keys.map((z) => [...z]).flat()).toHaveLength(25)
+  for (const key of keys.flat()) {
+    expect(zoneIndex(key), key).toBe(keys.findIndex((z) => z.includes(key)))
+    expect(ZONE_COLORS, key).toContain(zoneColor(key))
+  }
+})
 
 test("every generated code is 1–4 letters a–y", () => {
   for (const { text, code } of [...CHARS, ...WORDS]) {
