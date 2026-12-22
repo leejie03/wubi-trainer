@@ -14,7 +14,7 @@ test("root drill: wrong key hints and stays, right key completes, 下一个 adva
 
   const first = labelOf()
   fireEvent.keyDown(window, { key: keyOf(first) })
-  expect(screen.getByText("✓ 正确 — 按「下一个」继续")).toBeTruthy()
+  expect(screen.getByText("✓ 正确")).toBeTruthy()
 
   // Space advances without touching the mouse
   fireEvent.keyDown(window, { key: " " })
@@ -32,7 +32,7 @@ test("root drill: wrong key hints and stays, right key completes, 下一个 adva
 
   // the correct key recovers and completes the item; Enter advances
   fireEvent.keyDown(window, { key: right })
-  expect(screen.getByText("✓ 正确 — 按「下一个」继续")).toBeTruthy()
+  expect(screen.getByText("✓ 正确")).toBeTruthy()
   fireEvent.keyDown(window, { key: "Enter" })
   expect(labelOf()).not.toBe(second)
 

@@ -87,18 +87,28 @@ export function DrillView({
   onHint,
   skip: onSkip,
 }: DrillViewProps) {
-  const [hover, setHover] = useState<number | undefined>(undefined)
+  // hover is stamped with the item text, so it can't leak into the next item
+  const [hover, setHover] = useState<{ text: string; i: number } | null>(null)
   useEffect(() => {
-    // stale hover would light up the wrong root of the next item
-    setHover(undefined)
-  }, [item?.text])
+    // ? is free in wubi (only a–y are codes); it toggles the hint
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === "?") {
+        e.preventDefault()
+        onHint()
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [onHint])
   if (!item) return null
+  const hoverIdx = hover?.text === item.text ? hover.i : undefined
   const expected = item.code[typed]
   const showCode = phase !== "ask"
   const showPieces = !!decomp && (hint || phase === "right")
   const mark = hint || showCode ? expected : undefined
   // which letter is emphasized: the hovered one, or the expected one on a wrong answer
-  const li = hover ?? (phase === "wrong" ? typed : undefined)
+  const li = hoverIdx ?? (phase === "wrong" ? typed : undefined)
   const span = li !== undefined ? letterSpans?.[li] : undefined
   const activeRoot = glyphs ? span?.[1] : li
   const activeChar = glyphs ? span?.[0] : undefined
@@ -121,11 +131,17 @@ export function DrillView({
           完成 {done} · 连对 {streak}
         </span>
         <span className="drill-controls">
-          {phase === "right" && <Button onClick={onSkip}>下一个</Button>}
+          {phase === "right" && (
+            <Button onClick={onSkip}>
+              下一个<kbd>空格</kbd>
+            </Button>
+          )}
           <Toggle aria-pressed={hint} onPressedChange={onHint} data-name="hint">
-            提示
+            提示<kbd>?</kbd>
           </Toggle>
-          <Button onClick={onSkip}>跳过</Button>
+          <Button onClick={onSkip}>
+            跳过<kbd>Esc</kbd>
+          </Button>
         </span>
       </div>
       {charData ? (
@@ -176,10 +192,10 @@ export function DrillView({
                 (i < typed || phase === "right" ? " slot-done" : "") +
                 (ghost ? " slot-hint" : "")
               }
-              onMouseEnter={() => setHover(i)}
-              onMouseLeave={() => setHover(undefined)}
-              onFocus={() => setHover(i)}
-              onBlur={() => setHover(undefined)}
+              onMouseEnter={() => setHover({ text: item.text, i })}
+              onMouseLeave={() => setHover(null)}
+              onFocus={() => setHover({ text: item.text, i })}
+              onBlur={() => setHover(null)}
             >
               {i < typed || phase === "right" || ghost ? letter : ""}
             </span>
@@ -192,7 +208,7 @@ export function DrillView({
             <span
               key={i}
               className="piece"
-              data-active={hover === i || undefined}
+              data-active={hoverIdx === i || undefined}
               title={`${item.code[i]?.toUpperCase()}（${keyName(item.code[i] ?? "")}）`}
             >
               <span className="piece-glyph">{piece}</span>
@@ -202,7 +218,7 @@ export function DrillView({
         </div>
       )}
       <p className="drill-feedback" role="status">
-        {phase === "right" && "✓ 正确 — 按「下一个」继续"}
+        {phase === "right" && "✓ 正确"}
         {phase === "wrong" && (
           <>✗ 再试：按 {expected.toUpperCase()}（{keyName(expected)}）</>
         )}

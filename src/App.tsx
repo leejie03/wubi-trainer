@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs"
 import { Keyboard } from "./components/Keyboard"
 import { RootDrill } from "./components/RootDrill"
@@ -5,17 +6,43 @@ import { CharDrill } from "./components/CharDrill"
 import { WordDrill } from "./components/WordDrill"
 import { StatsView } from "./components/StatsView"
 
+const MODES = ["map", "roots", "chars", "words", "stats"] as const
+const MODE_LABELS: Record<(typeof MODES)[number], string> = {
+  map: "键盘图",
+  roots: "字根",
+  chars: "单字",
+  words: "词组",
+  stats: "统计",
+}
+
 export function App() {
+  const [mode, setMode] = useState<(typeof MODES)[number]>("map")
+  useEffect(() => {
+    // digits never appear in wubi codes, so 1–5 are free as mode shortcuts
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const i = "12345".indexOf(e.key)
+      if (i >= 0) setMode(MODES[i])
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
+
   return (
     <div className="app">
       <h1>五笔 86 练习</h1>
-      <Tabs defaultValue="map" aria-label="练习导航">
+      <Tabs
+        value={mode}
+        onValueChange={(v) => v && setMode(v as (typeof MODES)[number])}
+        aria-label="练习导航"
+      >
         <TabsList aria-label="练习导航">
-          <TabsTab value="map">键盘图</TabsTab>
-          <TabsTab value="roots">字根</TabsTab>
-          <TabsTab value="chars">单字</TabsTab>
-          <TabsTab value="words">词组</TabsTab>
-          <TabsTab value="stats">统计</TabsTab>
+          {MODES.map((m, i) => (
+            <TabsTab key={m} value={m}>
+              {MODE_LABELS[m]}
+              <kbd>{i + 1}</kbd>
+            </TabsTab>
+          ))}
         </TabsList>
         <TabsPanel value="map">
           <p className="hint-text">
@@ -24,21 +51,15 @@ export function App() {
           <Keyboard />
         </TabsPanel>
         <TabsPanel value="roots">
-          <p className="hint-text">看字根，按它所在的键；打错时照提示重试。空格/回车下一题，Esc 跳过。</p>
+          <p className="hint-text">看字根，按它所在的键。</p>
           <RootDrill />
         </TabsPanel>
         <TabsPanel value="chars">
-          <p className="hint-text">
-            看单字，按顺序输入它的 86 全码。打错时照提示重试；答对按空格/回车继续，Esc
-            跳过。Tab 移到编码格，可查看每码对应的字根。
-          </p>
+          <p className="hint-text">看单字，按顺序输入它的 86 全码。</p>
           <CharDrill />
         </TabsPanel>
         <TabsPanel value="words">
-          <p className="hint-text">
-            看词组，输入词组编码（两字词取每字前两码，依此类推）。Tab 移到编码格可查看每码对应
-            的字根。
-          </p>
+          <p className="hint-text">看词组，输入词组编码（两字词取每字前两码，依此类推）。</p>
           <WordDrill />
         </TabsPanel>
         <TabsPanel value="stats">
