@@ -14,6 +14,12 @@ In the 单字 drill, each character renders as SVG strokes colored by stroke zon
 
 Progress is saved in your browser's localStorage (per device).
 
+## Install as an app (PWA)
+
+The site is a Progressive Web App: open it on a phone and choose **Add to Home Screen** (iOS Safari: Share → 添加到主屏幕; Android Chrome: menu → Install app). After the first visit it works fully offline — the app shell and all stroke data are precached by a service worker (`vite-plugin-pwa`), and new versions install automatically on the next launch.
+
+The app icon is 五 drawn from its own stroke data: `npm run icons` regenerates `public/icon.svg` and the PNG icons.
+
 ## Run
 
 ```sh
