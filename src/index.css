@@ -61,7 +61,9 @@ kbd {
 }
 
 .key {
-  width: 66px;
+  /* shrinks with the screen: 10 keys must fit a phone's width */
+  flex: 0 1 66px;
+  min-width: 0;
   min-height: 78px;
   background: #fff;
   border: 1px solid #d1d5db;
@@ -291,4 +293,119 @@ kbd {
   border-bottom: 1px solid #e5e7eb;
   padding: 4px 12px 4px 0;
   text-align: left;
+}
+
+/* tappable drill keyboard: reset web.css button looks, keep the key face */
+.keyboard-input .key {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  height: auto;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.keyboard-input .key:active {
+  background: #f3f4f6;
+}
+
+.drill-head {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.drill-svg-word {
+  width: min(118px, 21vw);
+  height: min(118px, 21vw);
+}
+
+/* touch screens: no physical keys to show, bigger tap targets */
+@media (hover: none) and (pointer: coarse) {
+  kbd {
+    display: none;
+  }
+
+  .drill-controls [data-slot="button"],
+  .drill-controls [data-slot="toggle"] {
+    min-height: 44px;
+  }
+}
+
+/* phones */
+@media (max-width: 600px) {
+  .app {
+    padding: 12px 8px 48px;
+  }
+
+  h1 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  [data-slot="tabs-list"] {
+    overflow-x: auto;
+  }
+
+  .key-row {
+    gap: 3px;
+    margin-bottom: 4px;
+  }
+
+  .key {
+    min-height: 52px;
+    padding: 3px 1px;
+    border-radius: 6px;
+  }
+
+  .k-name {
+    font-size: 15px;
+  }
+
+  /* drill keys: letter + key name only; full roots stay on the 键盘图 tab */
+  .keyboard-input .k-roots {
+    display: none;
+  }
+
+  /* 键盘图 tab: keep roots, small and wrapping */
+  .keyboard:not(.keyboard-input) .key {
+    min-height: 96px;
+  }
+
+  .keyboard:not(.keyboard-input) .k-roots {
+    font-size: 9px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .drill-svg {
+    width: 180px;
+    height: 180px;
+    margin: 4px auto 12px;
+  }
+
+  .drill-glyph {
+    margin: 8px 0;
+  }
+
+  .glyph-root,
+  .glyph-char {
+    font-size: 80px;
+  }
+
+  .glyph-word {
+    font-size: 40px;
+  }
+
+  .drill-glyph-fallback {
+    font-size: 15vw;
+  }
+
+  .slot {
+    width: 34px;
+    height: 40px;
+    font-size: 18px;
+  }
 }

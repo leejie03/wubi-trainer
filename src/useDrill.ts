@@ -59,6 +59,33 @@ export function useDrill(
     next()
   }, [next])
 
+  // One answer path for physical keys and taps on the on-screen keyboard.
+  const press = useCallback(
+    (letter: string) => {
+      if (!current || phase === "right") return
+      const expected = current.code[typed]
+      const ok = letter === expected
+      onAnswer(current, letter, ok)
+      if (!ok) {
+        if (!mistaken) queue.current.push(current)
+        setMistaken(true)
+        setStreak(0)
+        setPhase("wrong")
+        return
+      }
+      const nextTyped = typed + 1
+      setTyped(nextTyped)
+      if (nextTyped === current.code.length) {
+        setPhase("right")
+        setStreak((s) => (mistaken ? s : s + 1))
+        setDone((d) => d + 1)
+      } else if (phase === "wrong") {
+        setPhase("ask")
+      }
+    },
+    [current, typed, phase, mistaken, onAnswer],
+  )
+
   useEffect(() => {
     if (!current) return
     const onKey = (e: KeyboardEvent) => {
@@ -79,29 +106,11 @@ export function useDrill(
       const letter = e.key.toLowerCase()
       if (!/^[a-z]$/.test(letter)) return
       e.preventDefault()
-      const expected = current.code[typed]
-      const ok = letter === expected
-      onAnswer(current, letter, ok)
-      if (!ok) {
-        if (!mistaken) queue.current.push(current)
-        setMistaken(true)
-        setStreak(0)
-        setPhase("wrong")
-        return
-      }
-      const nextTyped = typed + 1
-      setTyped(nextTyped)
-      if (nextTyped === current.code.length) {
-        setPhase("right")
-        setStreak((s) => (mistaken ? s : s + 1))
-        setDone((d) => d + 1)
-      } else if (phase === "wrong") {
-        setPhase("ask")
-      }
+      press(letter)
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [current, typed, phase, mistaken, next, onAnswer])
+  }, [current, phase, next, press])
 
-  return { current, typed, phase, mistaken, streak, done, skip: next }
+  return { current, typed, phase, mistaken, streak, done, skip: next, press }
 }

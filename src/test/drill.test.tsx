@@ -41,3 +41,19 @@ test("root drill: wrong key hints and stays, right key completes, 下一个 adva
   fireEvent.keyDown(window, { key: "Escape" })
   expect(labelOf()).not.toBe(before)
 })
+
+test("root drill: tapping on-screen keys answers like physical keys", () => {
+  render(<RootDrill />)
+  const target = labelOf()
+  const right = keyOf(target)
+  const wrong = KEY_ROWS.map((r) => r.key).find((k) => k !== right)!
+  const tap = (key: string) =>
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${key.toUpperCase()} `) }))
+
+  tap(wrong)
+  expect(screen.getByRole("status").textContent).toContain("✗ 再试")
+  tap(right)
+  expect(screen.getByText("✓ 正确")).toBeTruthy()
+  // key buttons stay out of the tab order so Space/Enter can't re-trigger them
+  expect(screen.getByRole("button", { name: new RegExp(`^${right.toUpperCase()} `) }).tabIndex).toBe(-1)
+})

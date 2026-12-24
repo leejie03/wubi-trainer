@@ -36,6 +36,7 @@ export interface DrillViewProps {
   letterSpans?: [number, number][]
   onHint: () => void
   skip: () => void
+  press: (letter: string) => void
 }
 
 const keyName = (letter: string) => BY_KEY[letter]?.name ?? letter
@@ -86,6 +87,7 @@ export function DrillView({
   letterSpans,
   onHint,
   skip: onSkip,
+  press,
 }: DrillViewProps) {
   // hover is stamped with the item text, so it can't leak into the next item
   const [hover, setHover] = useState<{ text: string; i: number } | null>(null)
@@ -226,7 +228,7 @@ export function DrillView({
           <span className="drill-answer">{[...item.code].map(keyName).join(" ")}</span>
         )}
       </p>
-      <Keyboard mark={mark} />
+      <Keyboard mark={mark} onPress={press} />
     </div>
   )
 }
